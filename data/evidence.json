@@ -1,0 +1,325 @@
+{
+ "inventory": {
+  "n": 280,
+  "road_linked": 0.746,
+  "material": {
+   "Debris": 211,
+   "Rock": 25,
+   "Soil": 22,
+   "Rock Cum Debris": 16,
+   "Earth": 6
+  },
+  "movement": {
+   "Slide": 203,
+   "Flow": 38,
+   "Subsidence": 5,
+   "Fall": 2,
+   "Creep": 2,
+   "Spread": 2,
+   "Topple": 1
+  },
+  "years": {
+   "2010": 5,
+   "2011": 1,
+   "2012": 2,
+   "2013": 1,
+   "2015": 5,
+   "2018": 126,
+   "2019": 26
+  }
+ },
+ "year_summary": [
+  {
+   "year": 2015,
+   "annual": 2036,
+   "jjas": 1317,
+   "max1d": 83.5,
+   "date1d": "2015-06-24",
+   "max3d": 215.8,
+   "date3d": "2015-06-24",
+   "max7d": 448.3,
+   "date7d": "2015-06-27",
+   "max15d": 589.9,
+   "date15d": "2015-06-30",
+   "events": 5
+  },
+  {
+   "year": 2016,
+   "annual": 936,
+   "jjas": 710,
+   "max1d": 57.4,
+   "date1d": "2016-06-29",
+   "max3d": 106.9,
+   "date3d": "2016-06-30",
+   "max7d": 142.0,
+   "date7d": "2016-07-01",
+   "max15d": 232.8,
+   "date15d": "2016-07-12",
+   "events": 0
+  },
+  {
+   "year": 2017,
+   "annual": 1684,
+   "jjas": 1241,
+   "max1d": 61.4,
+   "date1d": "2017-07-20",
+   "max3d": 138.4,
+   "date3d": "2017-09-19",
+   "max7d": 206.9,
+   "date7d": "2017-09-20",
+   "max15d": 275.3,
+   "date15d": "2017-09-20",
+   "events": 0
+  },
+  {
+   "year": 2018,
+   "annual": 2776,
+   "jjas": 2081,
+   "max1d": 99.1,
+   "date1d": "2018-08-09",
+   "max3d": 205.4,
+   "date3d": "2018-08-17",
+   "max7d": 350.4,
+   "date7d": "2018-08-18",
+   "max15d": 590.5,
+   "date15d": "2018-08-21",
+   "events": 127
+  },
+  {
+   "year": 2019,
+   "annual": 3023,
+   "jjas": 2203,
+   "max1d": 216.2,
+   "date1d": "2019-08-09",
+   "max3d": 543.6,
+   "date3d": "2019-08-10",
+   "max7d": 818.4,
+   "date7d": "2019-08-11",
+   "max15d": 958.4,
+   "date15d": "2019-08-19",
+   "events": 27
+  },
+  {
+   "year": 2021,
+   "annual": 2794,
+   "jjas": 1541,
+   "max1d": 116.4,
+   "date1d": "2021-05-16",
+   "max3d": 213.9,
+   "date3d": "2021-05-17",
+   "max7d": 288.8,
+   "date7d": "2021-07-26",
+   "max15d": 474.6,
+   "date15d": "2021-07-26",
+   "events": 0
+  },
+  {
+   "year": 2022,
+   "annual": 3217,
+   "jjas": 2376,
+   "max1d": 94.4,
+   "date1d": "2022-08-05",
+   "max3d": 243.8,
+   "date3d": "2022-07-15",
+   "max7d": 456.1,
+   "date7d": "2022-07-16",
+   "max15d": 779.5,
+   "date15d": "2022-07-17",
+   "events": 0
+  },
+  {
+   "year": 2023,
+   "annual": 2036,
+   "jjas": 1413,
+   "max1d": 77.6,
+   "date1d": "2023-07-06",
+   "max3d": 191.0,
+   "date3d": "2023-07-25",
+   "max7d": 338.2,
+   "date7d": "2023-07-26",
+   "max15d": 448.0,
+   "date15d": "2023-07-28",
+   "events": 0
+  },
+  {
+   "year": 2024,
+   "annual": 2885,
+   "jjas": 2186,
+   "max1d": 162.4,
+   "date1d": "2024-07-30",
+   "max3d": 242.0,
+   "date3d": "2024-07-18",
+   "max7d": 425.9,
+   "date7d": "2024-07-19",
+   "max15d": 721.0,
+   "date15d": "2024-07-30",
+   "events": 0
+  },
+  {
+   "year": 2025,
+   "annual": 2838,
+   "jjas": 1785,
+   "max1d": 110.0,
+   "date1d": "2025-05-26",
+   "max3d": 268.6,
+   "date3d": "2025-05-27",
+   "max7d": 468.3,
+   "date7d": "2025-05-30",
+   "max15d": 555.8,
+   "date15d": "2025-05-31",
+   "events": 0
+  }
+ ],
+ "cv_terrain": [
+  {
+   "model": "Gradient boosting",
+   "validation": "random",
+   "auc": 0.796,
+   "acc": 0.715,
+   "f1": 0.72
+  },
+  {
+   "model": "Gradient boosting",
+   "validation": "spatial block",
+   "auc": 0.721,
+   "acc": 0.665,
+   "f1": 0.666
+  },
+  {
+   "model": "Logistic regression",
+   "validation": "random",
+   "auc": 0.727,
+   "acc": 0.672,
+   "f1": 0.668
+  },
+  {
+   "model": "Logistic regression",
+   "validation": "spatial block",
+   "auc": 0.658,
+   "acc": 0.613,
+   "f1": 0.609
+  },
+  {
+   "model": "Random forest",
+   "validation": "random",
+   "auc": 0.807,
+   "acc": 0.73,
+   "f1": 0.732
+  },
+  {
+   "model": "Random forest",
+   "validation": "spatial block",
+   "auc": 0.743,
+   "acc": 0.68,
+   "f1": 0.676
+  }
+ ],
+ "cv_with_rain": [
+  {
+   "model": "Gradient boosting",
+   "validation": "random",
+   "auc": 0.815
+  },
+  {
+   "model": "Gradient boosting",
+   "validation": "spatial block",
+   "auc": 0.701
+  },
+  {
+   "model": "Logistic regression",
+   "validation": "random",
+   "auc": 0.733
+  },
+  {
+   "model": "Logistic regression",
+   "validation": "spatial block",
+   "auc": 0.623
+  },
+  {
+   "model": "Random forest",
+   "validation": "random",
+   "auc": 0.824
+  },
+  {
+   "model": "Random forest",
+   "validation": "spatial block",
+   "auc": 0.709
+  }
+ ],
+ "importance": {
+  "slope": 0.084,
+  "relief": 0.07,
+  "dem": 0.052,
+  "curv": 0.015,
+  "asp_cos": 0.008,
+  "tpi": 0.006,
+  "asp_sin": 0.001,
+  "rain": -0.009
+ },
+ "temporal": [
+  {
+   "model": "Gradient boosting",
+   "auc": 0.702,
+   "rec": 0.537
+  },
+  {
+   "model": "Logistic regression",
+   "auc": 0.678,
+   "rec": 0.537
+  },
+  {
+   "model": "Random forest",
+   "auc": 0.702,
+   "rec": 0.524
+  }
+ ],
+ "capture": {
+  "oof_auc": 0.74,
+  "high_area_share": 0.15,
+  "high_capture": 0.421,
+  "medhigh_area_share": 0.5,
+  "medhigh_capture": 0.804
+ },
+ "rain_cuts": {
+  "1": {
+   "50": 7.1,
+   "75": 17.5,
+   "90": 36.8,
+   "95": 53.8,
+   "97": 61.4,
+   "99": 83.5
+  },
+  "3": {
+   "50": 24.7,
+   "75": 52.7,
+   "90": 98.9,
+   "95": 141.8,
+   "97": 173.8,
+   "99": 212.6
+  },
+  "7": {
+   "50": 61.7,
+   "75": 130.8,
+   "90": 221.5,
+   "95": 306.6,
+   "97": 340.8,
+   "99": 424.3
+  },
+  "15": {
+   "50": 169.2,
+   "75": 275.5,
+   "90": 447.6,
+   "95": 544.9,
+   "97": 590.2,
+   "99": 791.1
+  }
+ },
+ "alert_frequency": {
+  "days": 1220,
+  "watch_or_more": 0.207,
+  "warning": 0.073
+ },
+ "study_cells": 133244,
+ "n_pos": 280,
+ "n_neg": 1400
+}

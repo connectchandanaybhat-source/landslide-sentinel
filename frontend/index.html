@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landslide Sentinel: Wayanad landslide risk</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --ink:#14242e; --ink2:#44596a; --mist:#edf2f1; --paper:#fbfcfb; --line:#cfdad8;
+  --rain:#1f6f78; --slate:#3b5f8a; --moss:#55734a;
+  --low:#5a9367; --moderate:#e3b341; --high:#e07a2d; --critical:#a3162f; --info:#3b5f8a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--mist);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0 0 .5em}
+h1{font-size:1.65rem} h2{font-size:1.25rem} h3{font-size:1.05rem}
+p{margin:.4em 0 .8em;max-width:72ch}
+a{color:var(--slate)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rain);outline-offset:2px}
+button{cursor:pointer}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:6px;padding:.55em 1em;font-weight:600}
+.btn:hover{background:#0c1820}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+a.btn{display:inline-block;text-decoration:none;color:#fff}
+.btn.small{padding:.3em .7em;font-size:.9rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+input,select,textarea{border:1.5px solid var(--line);border-radius:6px;padding:.45em .6em;background:#fff;width:100%}
+label{display:block;font-weight:600;font-size:.9rem;margin:.7em 0 .2em}
+.muted{color:var(--ink2)} .small{font-size:.88rem}
+/* header */
+header{height:60px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;position:sticky;top:0;z-index:1000}
+.brand{font-family:var(--serif);font-size:1.25rem;font-weight:600;white-space:nowrap;cursor:pointer;background:none;border:0;color:#fff;padding:0}
+.brand span{font-weight:400;opacity:.7;font-size:.95rem;margin-left:.5em}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+nav button{background:none;border:0;color:#cfe0e0;padding:.5em .8em;border-radius:6px;white-space:nowrap}
+nav button[aria-current=page]{background:#fff;color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:.45em;border-radius:99px;padding:.25em .8em;font-size:.85rem;background:#223845;color:#fff;white-space:nowrap}
+.dot{width:.7em;height:.7em;border-radius:50%;background:#8aa}
+.dot.Normal{background:var(--low)} .dot.Watch{background:var(--moderate)} .dot.Warning{background:var(--critical)}
+/* pages */
+.page{display:none} .page.on{display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+.wrap.narrow{max-width:860px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card + .card{margin-top:18px}
+/* map page */
+#page-map.on{display:grid;grid-template-columns:420px 1fr;height:calc(100vh - 60px)}
+.panel{overflow-y:auto;padding:18px;background:var(--paper);border-right:1px solid var(--line)}
+#map{height:100%;background:#cfdcdb}
+.row{display:flex;gap:8px;align-items:end} .row > *{flex:1}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:#fff;border:0;padding:.4em .2em;font-size:.88rem}
+.seg button + button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.legend{position:absolute;left:12px;bottom:22px;z-index:500;background:rgba(251,252,251,.94);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.85rem}
+.legend i{display:inline-block;width:.9em;height:.9em;border-radius:3px;margin-right:.5em;vertical-align:-1px}
+.mapbox{position:relative}
+/* result */
+.risk{display:flex;align-items:baseline;gap:.6rem;margin:.2rem 0}
+.risk b{font-family:var(--serif);font-size:2.6rem;line-height:1}
+.matrix{display:grid;grid-template-columns:auto repeat(3,1fr);gap:3px;font-size:.82rem;margin:.6rem 0}
+.matrix div{padding:.45em .3em;text-align:center;border-radius:4px}
+.matrix .h{background:none;color:var(--ink2);font-weight:600}
+.matrix .r{background:none;color:var(--ink2);font-weight:600;text-align:right;padding-right:.6em}
+.matrix .on{outline:3px solid var(--ink);outline-offset:1px;font-weight:700}
+.factor{margin:.55em 0}
+.bar{position:relative;height:8px;background:#e3eceb;border-radius:4px;margin-top:.2em}
+.bar i{position:absolute;top:0;height:8px;border-radius:4px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.15em .9em;margin:.4em 0}
+.kv dt{color:var(--ink2)} .kv dd{margin:0;font-weight:600}
+.note{border-left:4px solid var(--moderate);background:#fbf4de;padding:.5em .8em;border-radius:0 6px 6px 0;margin:.7em 0;font-size:.9rem}
+.note.bad{border-color:var(--critical);background:#f9e6e9}
+.note.ok{border-color:var(--low);background:#e8f2ea}
+/* rainfall bars */
+.win{display:grid;grid-template-columns:70px 90px 1fr;gap:10px;align-items:center;margin:.55em 0}
+.track{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#dfe9e6 0 60%,#f2dc9b 60% 80%,#e9a3ad 80% 100%)}
+.pin{position:absolute;top:-4px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:.45em .6em;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--ink2)} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;border-radius:99px;padding:.1em .7em;font-size:.82rem;font-weight:700;color:#fff}
+.badge.Low,.badge.Normal{background:var(--low)} .badge.Moderate,.badge.Watch{background:var(--moderate);color:var(--ink)}
+.badge.High{background:var(--high)} .badge.Critical,.badge.Warning{background:var(--critical)} .badge.Info{background:var(--info)}
+.hbar{display:flex;align-items:center;gap:10px;margin:.35em 0}
+.hbar .t{flex:1;background:#e3eceb;height:14px;border-radius:7px;overflow:hidden}
+.hbar .t i{display:block;height:100%;background:var(--rain)}
+.hbar span.l{width:150px} .hbar span.v{width:60px;text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-left:6px solid var(--info);background:var(--paper);border-radius:8px;padding:12px 14px;margin:0 0 12px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.alert.Moderate{border-left-color:var(--moderate)} .alert.High{border-left-color:var(--high)} .alert.Critical{border-left-color:var(--critical)}
+.alert.closed{opacity:.55}
+dialog{border:0;border-radius:12px;padding:22px;width:min(380px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,36,46,.55)}
+.err{color:var(--critical);font-weight:600;min-height:1.3em}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6em 1.1em;border-radius:8px;z-index:3000;display:none}
+
+/* ---- clicked-spot report */
+.report h3{margin:1.1em 0 .35em;font-size:1rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;font-family:var(--sans);font-weight:700}
+.loc{font-family:var(--serif);font-size:1.35rem;font-weight:600;line-height:1.2}
+.verdict{border-radius:10px;padding:12px 14px;margin:.6rem 0;color:#fff}
+.verdict.Moderate{color:var(--ink)} .verdict b{font-family:var(--serif);font-size:2rem;line-height:1;display:block}
+.verdict.none{background:#e3eceb;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.4rem 0}
+.fact{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fact b{display:block;font-size:1.15rem;font-family:var(--serif)} .fact span{font-size:.8rem;color:var(--ink2)}
+.todo{border-left:5px solid var(--ink);background:#fff;padding:.6em .9em;border-radius:0 8px 8px 0}
+.ls{width:100%;font-size:.88rem} .ls td,.ls th{padding:.3em .4em}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin:.3em 0} .mini span{background:#e3eceb;border-radius:6px;padding:.15em .55em;font-size:.82rem}
+/* ---- rainfall monitor */
+.status{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.status .big{font-family:var(--serif);font-size:2.2rem;font-weight:600;line-height:1}
+.src{display:inline-block;border-radius:6px;padding:.1em .6em;font-size:.8rem;font-weight:700;background:#e3eceb}
+.src.official{background:#d9ebe0} .src.automatic{background:#e0e8f4} .src.stale{background:#f6dede}
+.days{display:flex;align-items:flex-end;gap:3px;height:120px;margin:.6em 0 .2em;border-bottom:1px solid var(--line)}
+.days div{flex:1;background:var(--rain);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.days div.fc{background:repeating-linear-gradient(45deg,#8fb7bb,#8fb7bb 4px,#c5dadc 4px,#c5dadc 8px)}
+.yr{display:flex;align-items:flex-end;gap:5px;height:130px;border-bottom:1px solid var(--line);margin:.6em 0 .2em}
+.yr .c{flex:1;height:100%;position:relative;display:flex;align-items:flex-end}
+.yr .c i{display:block;width:100%;background:var(--rain);border-radius:3px 3px 0 0;min-height:1px}
+.yr .c b{position:absolute;left:-2px;right:-2px;height:0;border-top:2.5px solid var(--ink)}
+.yrl{display:flex;gap:5px;font-size:.68rem;color:var(--ink2)} .yrl span{flex:1;text-align:center}
+.demotag{display:inline-block;background:#fbf4de;border:1px solid var(--moderate);border-radius:6px;padding:0 .5em;font-size:.78rem;font-weight:700}
+.dayl{display:flex;gap:3px;font-size:.68rem;color:var(--ink2)} .dayl span{flex:1;text-align:center;overflow:hidden}
+/* ---- bell, banner, my areas */
+.bell{position:relative;background:none;border:0;color:#fff;padding:.3em .5em;border-radius:8px}
+.bell svg{width:22px;height:22px;display:block} .bell:hover{background:#223845}
+#bellcount{position:absolute;top:-2px;right:-2px;background:var(--critical);color:#fff;border-radius:99px;font-size:.7rem;font-weight:700;min-width:1.35em;height:1.35em;line-height:1.35em;text-align:center;display:none}
+.banner{display:none;position:sticky;top:60px;z-index:900;padding:.6em 18px;color:#fff;align-items:center;gap:12px}
+.banner.on{display:flex} .banner.High{background:var(--high)} .banner.Critical{background:var(--critical)} .banner span{flex:1}
+.banner button{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:.25em .7em;font-weight:600}
+.areas{display:flex;gap:6px;flex-wrap:wrap;margin:.5em 0}
+.pill{display:inline-flex;align-items:center;gap:.4em;background:#e0ebe9;border-radius:99px;padding:.2em .4em .2em .8em;font-size:.9rem}
+.pill button{border:0;background:#fff;border-radius:50%;width:1.5em;height:1.5em;line-height:1;padding:0}
+.why{font-size:.8rem;color:var(--rain);font-weight:600}
+/* ---- assistant */
+#aibtn{position:fixed;right:18px;bottom:18px;z-index:2000;background:var(--rain);color:#fff;border:0;border-radius:99px;padding:.7em 1.1em;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#aipanel{position:fixed;right:18px;bottom:72px;z-index:2000;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 150px));background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
+#aipanel.on{display:flex} #aihead{background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+#aihead button{background:none;border:0;color:#fff;font-size:1.3rem;line-height:1}
+#aimsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:.5em .8em;border-radius:12px;white-space:pre-wrap} .msg.user{align-self:flex-end;background:var(--ink);color:#fff}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px} .sugg button{background:#e0ebe9;border:0;border-radius:99px;padding:.3em .8em;font-size:.85rem}
+#aiform{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)} #aiform input{flex:1}
+@media (max-width:860px){.facts{grid-template-columns:1fr 1fr} .banner{top:0}}
+@media (max-width:860px){
+  #page-map.on{display:block;height:auto} #map{height:55vh} .panel{border-right:0}
+  .cols{grid-template-columns:1fr} header{gap:8px;padding:8px 10px;height:auto;flex-wrap:wrap} .brand span{display:none}
+  .brand{flex:1} nav{order:3;flex:1 0 100%}
+}
+
+/* refreshed controls */
+header{background:#102a33;border-bottom:3px solid var(--rain)}
+.card{border-radius:14px;box-shadow:0 2px 10px rgba(16,42,51,.07)}
+input,select,textarea{border-radius:8px;min-height:2.6em}
+input[type=checkbox]{min-height:0}
+.btn{border-radius:8px;background:var(--rain)} .btn:hover{background:#175961}
+.btn.ghost:hover{background:#e0ebe9}
+/* full-page login */
+#gate{position:fixed;inset:0;z-index:5000;display:none;overflow:auto;background:var(--paper)}
+#gate.on{display:grid;grid-template-columns:1.1fr 1fr}
+.hill{color:#fff;padding:3em;display:flex;flex-direction:column;justify-content:flex-end;
+  background:repeating-radial-gradient(ellipse at 15% 0,transparent 0 34px,rgba(255,255,255,.11) 35px 36px),#123c43}
+.hill h1{font-size:2.6rem} .hill p{max-width:36ch;font-size:1.05rem}
+.levels{display:flex;margin-top:1.2em;max-width:420px;border-radius:8px;overflow:hidden;font-size:.85rem;font-weight:600}
+.levels span{flex:1;text-align:center;padding:.5em 0;background:var(--low)}
+.levels span:nth-child(2){background:var(--moderate);color:var(--ink)} .levels span:nth-child(3){background:var(--high)} .levels span:nth-child(4){background:var(--critical)}
+#gform{width:100%;max-width:380px;margin:auto;padding:2em 1.4em}
+#gform input{width:100%}
+#gform .btn{width:100%;margin-top:1.2em;min-height:2.8em}
+#gform .err{color:var(--critical);font-size:.85rem;min-height:1.2em;margin-top:.2em}
+#gform [aria-invalid=true]{border-color:var(--critical)}
+.pwrow{display:flex;gap:6px}
+#gtabs button{font-weight:600;padding:.55em .2em}
+.status-pill{display:inline-block;border-radius:99px;padding:.05em .7em;font-size:.8rem;font-weight:700;background:#e3eceb}
+.status-pill.pending{background:#fbf4de;border:1px solid var(--moderate)} .status-pill.active{background:#d9ebe0} .status-pill.rejected{background:#f6dede}
+.link{background:none;border:0;color:var(--slate);text-decoration:underline;padding:.5em 0}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5em;margin-top:.6em}
+@media (max-width:760px){#gate.on{display:block}.hill{padding:1.5em}.hill h1{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<header>
+  <button class="brand" onclick="go('map')">Landslide Sentinel<span>Wayanad</span></button>
+  <nav id="nav"></nav>
+  <span class="chip" id="rainchip" title="Published rainfall status"><i class="dot"></i><span>Rain: loading</span></span>
+  <button class="bell" id="bell" aria-label="Alerts for my area" title="Alerts for my area"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="bellcount"></span></button>
+  <span id="who"></span>
+</header>
+<div class="banner" id="banner" role="alert"><span id="bannertext"></span><button id="bannerview">View</button><button id="bannerx" aria-label="Dismiss">×</button></div>
+
+<!-- Check a place -->
+<main id="page-map" class="page">
+  <div class="panel">
+    <h1>Check a place</h1>
+    <p class="muted">Click anywhere on the map for a full report on that spot, choose a town, or enter coordinates. The study area is the land around the mapped Wayanad landslides.</p>
+    <label for="place">Town or village (approximate centre)</label>
+    <select id="place"><option value="">Choose a place…</option></select>
+    <div class="row">
+      <div><label for="lat">Latitude</label><input id="lat" inputmode="decimal" placeholder="11.508"></div>
+      <div><label for="lon">Longitude</label><input id="lon" inputmode="decimal" placeholder="76.137"></div>
+    </div>
+    <div class="row" style="margin-top:.7em">
+      <button class="btn" id="go">Check this spot</button>
+      <button class="btn ghost" id="geo">Use my location</button>
+    </div>
+    <label>Rain status used for the answer</label>
+    <div class="seg" id="rainseg">
+      <button data-m="published" aria-pressed="true">Published</button>
+      <button data-m="Normal" aria-pressed="false">Normal</button>
+      <button data-m="Watch" aria-pressed="false">Watch</button>
+      <button data-m="Warning" aria-pressed="false">Warning</button>
+    </div>
+    <p class="small muted" id="rainhelp"></p>
+    <div id="result"></div>
+  </div>
+  <div class="mapbox">
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</main>
+
+<!-- Rainfall -->
+<main id="page-rain" class="page"><div class="wrap">
+  <h1>Rainfall</h1>
+  <p>Landslide Sentinel compares recent rainfall with what really fell in Wayanad during June to September of 2015–2025. It tells you how unusual the rain is. It does not predict a landslide on its own.</p>
+  <p><a class="btn" id="rainpdf" href="/api/report/rainfall.pdf" download>Download rainfall report (PDF)</a>
+     <span class="small muted" style="margin-left:.6em">Status, 15-day chart, weather points, publications and the year view below.</span></p>
+  <div class="cols">
+    <div>
+      <div class="card"><h2>Rainfall status now</h2><div id="monitor"></div></div>
+      <div class="card"><h2>Last 15 days</h2><div id="daily"></div></div>
+      <div class="card"><h2>Rain by weather point</h2><div id="stations"></div></div>
+      <div class="card"><h2>Published by authorities</h2><div id="pub"></div><div id="pubhist"></div></div>
+      <div class="card"><h2>Rainfall by year</h2>
+        <p class="small muted">Monthly rain for one year (bars) against the average of the other years (line marker). <b>2026 is demonstration data</b>, not measured rain.</p>
+        <label for="yearsel">Year</label><select id="yearsel"></select>
+        <div id="yearview" style="margin-top:.6em"></div>
+      </div>
+      <div class="card"><h2>Replay a day</h2>
+        <p class="small muted">Pick a past day to see the rainfall totals ending that day and how they would have been rated.</p>
+        <label for="notable">Notable days</label><select id="notable"></select>
+        <label for="replaydate" id="replaylabel">Or any date from 2015–2026</label>
+        <div class="row"><input type="date" id="replaydate"><button class="btn" id="replaybtn" style="flex:0 0 auto">Replay</button></div>
+        <div class="err" id="replayerr"></div><div class="small muted" id="replaynote"></div>
+      </div>
+    </div>
+    <div class="card"><h2>Try your own numbers</h2>
+      <p class="small muted">Enter rainfall totals in millimetres for the last 1, 3, 7 and 15 days. Leave a box empty if you do not have it.</p>
+      <div id="calc"></div>
+      <div id="calcres" style="margin-top:.8em"></div>
+      <div class="note" id="pendnote" style="display:none;margin-top:1em">Your authority account is waiting for administrator approval, so you cannot publish rainfall yet.</div>
+      <div id="pubbox" style="display:none;margin-top:1em;border-top:1px solid var(--line);padding-top:.8em">
+        <label for="pubday">Date these totals end on</label><input type="date" id="pubday">
+        <div class="row" style="margin-top:.7em"><button class="btn ghost" id="livebtn">Fetch latest rainfall</button><button class="btn" id="publish">Publish as current conditions</button></div>
+        <p class="small muted" style="margin-top:.5em">Fetching fills the boxes above from Open-Meteo (needs internet). Check the numbers, then publish.</p>
+        <div id="liveinfo"></div>
+        <div class="err" id="puberr"></div>
+      </div>
+    </div>
+  </div>
+</div></main>
+
+<!-- Alerts -->
+<main id="page-alerts" class="page"><div class="wrap">
+  <h1>Alerts</h1>
+  <p>Alerts are written by local authorities. You see the alerts for the places you follow, plus district-wide alerts.</p>
+  <div class="card" id="myareas" style="margin-bottom:18px"></div>
+  <div class="cols"><div id="alertlist"></div><div id="alertform"></div></div>
+</div></main>
+
+<!-- Evidence -->
+<main id="page-evidence" class="page"><div class="wrap narrow" id="evidence"></div></main>
+
+<!-- About -->
+<main id="page-about" class="page"><div class="wrap narrow" id="about"></div></main>
+
+<!-- Admin -->
+<main id="page-admin" class="page"><div class="wrap narrow" id="admin"></div></main>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gtitle">
+  <div class="hill">
+    <h1>Landslide Sentinel</h1>
+    <p>Check the ground and the rain for any spot in the Wayanad study area. In an emergency call 112.</p>
+    <div class="levels"><span>Low</span><span>Moderate</span><span>High</span><span>Critical</span></div>
+  </div>
+  <form id="gform" novalidate>
+    <div class="seg" id="gtabs" role="tablist" aria-label="Who is logging in">
+      <button type="button" role="tab" data-r="resident" aria-pressed="true">Resident</button>
+      <button type="button" role="tab" data-r="authority" aria-pressed="false">Authority</button>
+      <button type="button" role="tab" data-r="admin" aria-pressed="false">Admin</button>
+    </div>
+    <h2 id="gtitle" style="margin-top:.9em">Log in</h2>
+    <p class="small muted" id="gdesc"></p>
+    <label for="gun">Username</label><input id="gun" autocomplete="username" maxlength="30" autocapitalize="none" spellcheck="false">
+    <div class="err" id="e-gun"></div>
+    <label for="gpw">Password</label>
+    <div class="pwrow"><input id="gpw" type="password" maxlength="128"><button type="button" class="link" id="gshow">Show</button></div>
+    <div class="err" id="e-gpw"></div>
+    <div id="goffwrap" hidden><label for="goff">Your office or department</label><input id="goff" maxlength="80" placeholder="e.g. Kalpetta Taluk Office"><div class="err" id="e-goff"></div></div>
+    <div id="g2wrap" hidden><label for="gpw2">Repeat password</label><input id="gpw2" type="password" maxlength="128" autocomplete="new-password"><div class="err" id="e-gpw2"></div></div>
+    <button class="btn" id="gok">Log in</button>
+    <div class="err" id="gerr" role="alert"></div>
+    <div class="small" id="ghint" style="background:#fbf4de;border-radius:8px;padding:.5em .7em;margin-top:.6em" hidden></div>
+    <div class="links"><button class="link" id="gswitch" type="button">Create resident account</button><button class="link" id="gguest" type="button">Continue without logging in</button></div>
+  </form>
+</div>
+<button id="aibtn" aria-expanded="false">Ask the assistant</button>
+<section id="aipanel" aria-label="Assistant">
+  <div id="aihead"><b>Landslide assistant</b><button id="aiclose" aria-label="Close">×</button></div>
+  <div id="aimsgs" aria-live="polite"></div><div class="sugg" id="aisugg"></div>
+  <div id="aiform"><input id="aiq" maxlength="600" placeholder="Ask about a place, rain or alerts" aria-label="Your question"><button class="btn" id="aisend">Send</button></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
